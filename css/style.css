@@ -478,6 +478,4 @@ html[data-look="mono"] :is(.title span, .contact__title span, .hero__edit, .nav_
   text-shadow: 0 0 .35em rgba(255, 255, 255, .28), 0 0 1.2em rgba(255, 255, 255, .12);
 }
 html[data-look="mono"] .hero__edit > span { text-shadow: inherit; }
-html[data-look="mono"] .card__media img { filter: grayscale(1) contrast(1.05); }
-html[data-look="mono"] .card.is-playing .card__media video { filter: grayscale(1) contrast(1.05); }
 html.no-3d[data-look="mono"] body::before { background-image: url(../img/bg-mono.jpg); }
