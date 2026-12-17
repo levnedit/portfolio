@@ -229,7 +229,6 @@ function loadModel() {
    При прокрутке экран включается, активный раздел подсвечен, пункты кликабельны.
    ========================================================= */
 const SCREEN_ITEMS = [
-  { id: 'reel', label: 'Шоурил' },
   { id: 'about', label: 'Обо мне' },
   { id: 'works', label: 'Работы' },
   { id: 'services', label: 'Услуги' },
@@ -616,16 +615,6 @@ function setupScrollAnimations() {
     gsap.from(el, { y: 50, opacity: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 85%' } });
   });
 
-  if (NO_3D) {
-    // на телефоне — простое появление (маска по скроллу перерисовывает кадр на каждом пикселе прокрутки)
-    gsap.from('.reel__frame', { y: 40, opacity: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.reel__frame', start: 'top 88%' } });
-  } else {
-    gsap.fromTo('.reel__frame',
-      { clipPath: 'inset(42% 0% 42% 0% round 14px)' },
-      { clipPath: 'inset(0% 0% 0% 0% round 14px)', ease: 'none',
-        scrollTrigger: { trigger: '.reel__frame', start: 'top 92%', end: 'top 35%', scrub: true } });
-  }
-
   [['.cards--wide > li', '.cards--wide'], ['.cards--tall > li', '.cards--tall'], ['.about__facts > div', '.about__facts']].forEach(([items, trigger]) => {
     gsap.from(items, { y: 36, opacity: 0, stagger: 0.07, duration: 1, ease: 'expo.out', scrollTrigger: { trigger, start: 'top 82%' } });
   });
@@ -642,25 +631,6 @@ if (renderer) {
   if (host) import(`./tiles.js${new URL(import.meta.url).search}`)
     .then((m) => m.createTiles(host, $$('.services__list b').map((b) => b.textContent.trim())))
     .catch((err) => console.warn('3D-плитки отключены:', err));
-}
-
-/* =========================================================
-   Шоурил
-   ========================================================= */
-function setupReel() {
-  const frame = $('.reel__frame');
-  const btn = $('.reel__play');
-  btn.addEventListener('click', () => {
-    const src = frame.dataset.src;
-    if (!src) {
-      gsap.fromTo(btn, { scale: 0.9 }, { scale: 1, duration: 0.6, ease: 'elastic.out(1, .3)' });
-      return;
-    }
-    const v = document.createElement('video');
-    v.src = src; v.controls = true; v.playsInline = true; v.autoplay = true;
-    $('.reel__screen', frame).appendChild(v);
-    btn.remove();
-  });
 }
 
 /* =========================================================
@@ -709,7 +679,6 @@ addEventListener('resize', () => {
 ScrollTrigger.addEventListener('refresh', computeLayout);
 
 setupScrollAnimations();
-setupReel();
 
 // шторка держится, пока грузятся шрифты и модель (модель ждём не дольше 10 секунд)
 const modelReady = Promise.race([loadModel(), new Promise((r) => setTimeout(r, 10000))]);

@@ -37,7 +37,7 @@
   }
 
   // появление блоков — один раз, CSS-переходом (opacity/transform на видеокарте)
-  var targets = $$('.title, .contact__title, .reel__frame, .about__text, .about__facts > div, .cards > li, .services__list li, .contact__mail, .contact__links li');
+  var targets = $$('.title, .contact__title, .about__text, .about__facts > div, .cards > li, .services__list li, .contact__mail, .contact__links li');
   targets.forEach(function (el) { el.classList.add('m-reveal'); });
   var revealer = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
@@ -53,17 +53,4 @@
     a.addEventListener('click', function (e) { e.preventDefault(); });
   });
 
-  // шоурил
-  var frame = $('.reel__frame');
-  var btn = $('.reel__play');
-  if (frame && btn) {
-    btn.addEventListener('click', function () {
-      var src = frame.getAttribute('data-src');
-      if (!src) return;
-      var v = document.createElement('video');
-      v.src = src; v.controls = true; v.playsInline = true; v.autoplay = true;
-      $('.reel__screen', frame).appendChild(v);
-      btn.remove();
-    });
-  }
 })();

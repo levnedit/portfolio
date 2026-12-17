@@ -39,8 +39,8 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d0d0d'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23c6ff1a'/%3E%3C/svg%3E">
   <!-- шрифты лежат на самом сайте: без запросов к Google и без ожидания чужого сервера -->
   <link rel="preload" href="fonts/Montserrat-700-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/fonts.css?v=2026121804">
-  <link rel="stylesheet" href="css/style.css?v=2026121804">
+  <link rel="stylesheet" href="css/fonts.css?v=2026121805">
+  <link rel="stylesheet" href="css/style.css?v=2026121805">
   <!-- three.js r162 — последняя версия с поддержкой WebGL1 (нужно для слабых/виртуальных видеокарт) -->
   <script type="importmap">
     {
@@ -83,18 +83,8 @@
         <span class="hero__word hero__edit"><span>edit</span></span>
       </h1>
       <div class="hero__bottom">
-        <p class="hero__lead">Монтажёр. Собираю историю из&nbsp;сырого материала&nbsp;— ритм, склейка, звук и&nbsp;цвет.</p>
+        <p class="hero__lead">Монтажёр. Собираю историю из&nbsp;сырого материала.</p>
         <a class="hero__link" href="#works">Смотреть работы ↓</a>
-      </div>
-    </section>
-
-    <section class="reel" id="reel">
-      <h2 class="title">Шоурил <span>2026</span></h2>
-      <!-- Чтобы подключить шоурил: впиши путь к файлу в data-src, например data-src="video/showreel.mp4" -->
-      <div class="reel__frame vf" data-src="">
-        <div class="reel__screen">
-          <button class="reel__play" type="button" aria-label="Смотреть шоурил">▶</button>
-        </div>
       </div>
     </section>
 
@@ -105,13 +95,12 @@
       <div class="about__facts">
         <div><span>Софт</span><p>Premiere Pro, After Effects, DaVinci Resolve</p></div>
         <div><span>Форматы</span><p>От Reels до длинных видео</p></div>
-        <div><span>Подход</span><p>Сначала история и ритм, потом эффекты</p></div>
       </div>
     </section>
 
     <section class="works" id="works">
-      <!-- Работы. Карточка: обложка (img/posters), превью при наведении и плеер по клику (video/).
-           data-vertical — вертикальное видео 9:16 -->
+      <!-- Работы. Карточка: обложка (img/posters), короткое превью без звука при наведении (data-video),
+           по клику — полная версия со звуком в плеере (data-full, video/full/). data-vertical — видео 9:16 -->
       <div class="works__group">
         <div class="works__head">
           <h2 class="works__title">Концерты</h2>
@@ -121,20 +110,20 @@
           </div>
         </div>
         <ul class="cards cards--wide">
-        <li><a class="card" href="video/vanya.mp4" data-video="video/vanya.mp4"><span class="card__media"><img src="img/posters/vanya.jpg" width="720" height="406" alt="" loading="lazy" decoding="async"><span class="card__play" aria-hidden="true"></span></span><span class="card__title">Ваня Дмитриенко</span><span class="card__type">Концертный ролик</span></a></li>
-        <li><a class="card" href="video/jmsn.mp4" data-video="video/jmsn.mp4"><span class="card__media"><img src="img/posters/jmsn.jpg" width="720" height="406" alt="" loading="lazy" decoding="async"><span class="card__play" aria-hidden="true"></span></span><span class="card__title">JMSN</span><span class="card__type">Концертный ролик</span></a></li>
-        <li><a class="card" href="video/bilan.mp4" data-video="video/bilan.mp4"><span class="card__media"><img src="img/posters/bilan.jpg" width="720" height="406" alt="" loading="lazy" decoding="async"><span class="card__play" aria-hidden="true"></span></span><span class="card__title">Дима Билан</span><span class="card__type">Концертный ролик</span></a></li>
-        <li><a class="card" href="video/yasmi.mp4" data-video="video/yasmi.mp4"><span class="card__media"><img src="img/posters/yasmi.jpg" width="720" height="406" alt="" loading="lazy" decoding="async"><span class="card__play" aria-hidden="true"></span></span><span class="card__title">YASMI</span><span class="card__type">Концертный ролик</span></a></li>
+        <li><a class="card" href="video/full/bilan.mp4" data-video="video/bilan.mp4" data-full="video/full/bilan.mp4"><span class="card__media"><img src="img/posters/bilan.jpg" width="720" height="406" alt="" loading="lazy" decoding="async"><span class="card__play" aria-hidden="true"></span></span><span class="card__title">Дима Билан</span><span class="card__type">Концертный ролик</span></a></li>
+        <li><a class="card" href="video/full/yasmi.mp4" data-video="video/yasmi.mp4" data-full="video/full/yasmi.mp4"><span class="card__media"><img src="img/posters/yasmi.jpg" width="720" height="406" alt="" loading="lazy" decoding="async"><span class="card__play" aria-hidden="true"></span></span><span class="card__title">YASMI</span><span class="card__type">Концертный ролик</span></a></li>
+        <li><a class="card" href="video/full/vanya.mp4" data-video="video/vanya.mp4" data-full="video/full/vanya.mp4"><span class="card__media"><img src="img/posters/vanya.jpg" width="720" height="406" alt="" loading="lazy" decoding="async"><span class="card__play" aria-hidden="true"></span></span><span class="card__title">Ваня Дмитриенко</span><span class="card__type">Концертный ролик</span></a></li>
+        <li><a class="card" href="video/full/jmsn.mp4" data-video="video/jmsn.mp4" data-full="video/full/jmsn.mp4"><span class="card__media"><img src="img/posters/jmsn.jpg" width="720" height="406" alt="" loading="lazy" decoding="async"><span class="card__play" aria-hidden="true"></span></span><span class="card__title">JMSN</span><span class="card__type">Концертный ролик</span></a></li>
         </ul>
       </div>
       <div class="works__group">
         <div class="works__head"><h2 class="works__title">Shorts</h2></div>
         <ul class="cards cards--tall">
-        <li><a class="card" href="video/views.mp4" data-video="video/views.mp4" data-vertical><span class="card__media"><img src="img/posters/views.jpg" width="480" height="854" alt="" loading="lazy" decoding="async"><span class="card__play" aria-hidden="true"></span></span><span class="card__title">Погоня за просмотрами</span><span class="card__type">Моушн-дизайн</span></a></li>
-        <li><a class="card" href="video/kobe.mp4" data-video="video/kobe.mp4" data-vertical><span class="card__media"><img src="img/posters/kobe.jpg" width="480" height="854" alt="" loading="lazy" decoding="async"><span class="card__play" aria-hidden="true"></span></span><span class="card__title">Kobe Bryant</span><span class="card__type">Интервью</span></a></li>
-        <li><a class="card" href="video/newtonic.mp4" data-video="video/newtonic.mp4" data-vertical><span class="card__media"><img src="img/posters/newtonic.jpg" width="480" height="854" alt="" loading="lazy" decoding="async"><span class="card__play" aria-hidden="true"></span></span><span class="card__title">NewTonic</span><span class="card__type">Реклама</span></a></li>
-        <li><a class="card" href="video/trapgladiator.mp4" data-video="video/trapgladiator.mp4" data-vertical><span class="card__media"><img src="img/posters/trapgladiator.jpg" width="480" height="854" alt="" loading="lazy" decoding="async"><span class="card__play" aria-hidden="true"></span></span><span class="card__title">Trap Gladiator</span><span class="card__type">Спортивный монтаж</span></a></li>
-        <li><a class="card" href="video/contract.mp4" data-video="video/contract.mp4" data-vertical><span class="card__media"><img src="img/posters/contract.jpg" width="480" height="854" alt="" loading="lazy" decoding="async"><span class="card__play" aria-hidden="true"></span></span><span class="card__title">Договор с самозанятым</span><span class="card__type">Экспертный ролик</span></a></li>
+        <li><a class="card" href="video/full/views.mp4" data-video="video/views.mp4" data-full="video/full/views.mp4" data-vertical><span class="card__media"><img src="img/posters/views.jpg" width="480" height="854" alt="" loading="lazy" decoding="async"><span class="card__play" aria-hidden="true"></span></span><span class="card__title">Погоня за просмотрами</span><span class="card__type">Моушн-дизайн</span></a></li>
+        <li><a class="card" href="video/full/kobe.mp4" data-video="video/kobe.mp4" data-full="video/full/kobe.mp4" data-vertical><span class="card__media"><img src="img/posters/kobe.jpg" width="480" height="854" alt="" loading="lazy" decoding="async"><span class="card__play" aria-hidden="true"></span></span><span class="card__title">Kobe Bryant</span><span class="card__type">Интервью</span></a></li>
+        <li><a class="card" href="video/full/newtonic.mp4" data-video="video/newtonic.mp4" data-full="video/full/newtonic.mp4" data-vertical><span class="card__media"><img src="img/posters/newtonic.jpg" width="480" height="854" alt="" loading="lazy" decoding="async"><span class="card__play" aria-hidden="true"></span></span><span class="card__title">NewTonic</span><span class="card__type">Реклама</span></a></li>
+        <li><a class="card" href="video/full/trapgladiator.mp4" data-video="video/trapgladiator.mp4" data-full="video/full/trapgladiator.mp4" data-vertical><span class="card__media"><img src="img/posters/trapgladiator.jpg" width="480" height="854" alt="" loading="lazy" decoding="async"><span class="card__play" aria-hidden="true"></span></span><span class="card__title">Trap Gladiator</span><span class="card__type">Спортивный монтаж</span></a></li>
+        <li><a class="card" href="video/full/contract.mp4" data-video="video/contract.mp4" data-full="video/full/contract.mp4" data-vertical><span class="card__media"><img src="img/posters/contract.jpg" width="480" height="854" alt="" loading="lazy" decoding="async"><span class="card__play" aria-hidden="true"></span></span><span class="card__title">Договор с самозанятым</span><span class="card__type">Экспертный ролик</span></a></li>
         </ul>
       </div>
     </section>
@@ -178,7 +167,7 @@
   <div class="player" role="dialog" aria-modal="true" aria-label="Просмотр работы">
     <button class="player__close" type="button" aria-label="Закрыть">✕</button>
     <figure class="player__box">
-      <div class="player__media vf"><video playsinline loop controls preload="none"></video></div>
+      <div class="player__media vf"><video playsinline controls preload="none"></video></div>
       <figcaption class="player__cap"><b></b> <span></span></figcaption>
     </figure>
   </div>
@@ -244,7 +233,9 @@
       }
       document.querySelectorAll('.card[data-video]').forEach(function (a) {
         a.addEventListener('click', function (e) {
-          var src = a.getAttribute('data-video');
+          var hover = a.querySelector('.card__media video');
+          if (hover) { hover.pause(); a.classList.remove('is-playing'); }
+          var src = a.getAttribute('data-full') || a.getAttribute('data-video');
           if (!src) return;
           e.preventDefault();
           last = a;
@@ -253,6 +244,7 @@
           cap.querySelector('span').textContent = a.querySelector('.card__type').textContent;
           if (v.getAttribute('src') !== src) v.src = src;
           v.currentTime = 0;
+          v.muted = false;
           p.classList.add('is-open');
           v.play().catch(function () {});
           p.querySelector('.player__close').focus({ preventScroll: true });
@@ -271,7 +263,7 @@
        Компьютер — GSAP + ScrollTrigger + Lenis (локально в /vendor) и js/main.js с 3D-камерой. -->
   <script>
     (function () {
-      var V = '2026121804';
+      var V = '2026121805';
       function load(src, isModule) {
         return new Promise(function (resolve, reject) {
           var s = document.createElement('script');
