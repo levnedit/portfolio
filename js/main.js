@@ -655,6 +655,15 @@ function setupScrollAnimations() {
   });
 }
 
+// черта логотипа в жидком металле над камерой (js/liquid.js) — только там, где есть 3D
+if (renderer) {
+  const host = $('.liquid-slash');
+  const shape = $('#lg-slash');
+  if (host && shape) import(`./liquid.js${new URL(import.meta.url).search}`)
+    .then((m) => m.createLiquidSlash(host, shape.getAttribute('d'), [156, 81, 82, 122]))
+    .catch((err) => console.warn('Жидкий металл отключён:', err));
+}
+
 // услуги: объёмные 3D-плитки (js/tiles.js) — грузим с той же меткой версии, что и main.js
 if (renderer) {
   const host = $('.svc3d');
@@ -671,25 +680,22 @@ function runLoader() {
   document.body.classList.add('is-loading');
   lenis.stop();
   return new Promise((resolve) => {
-    if (reduceMotion) loader.remove();
-    resolve();
+    resolve(); // сама шторка и черта — в index.html (window.levnReveal)
   });
 }
 
 function hideLoader() {
-  const loader = $('.loader');
-  if (!loader) return Promise.resolve();
-  return new Promise((resolve) => {
-    gsap.to(loader, {
-      opacity: 0, duration: 0.4, ease: 'power2.out',
-      onComplete: () => { loader.remove(); resolve(); },
-    });
-    gsap.delayedCall(0.1, () => { document.body.classList.remove('is-loading'); lenis.start(); playIntro(); });
+  // черта улетает влево, страница открывается за ней; заголовок поднимается, пока черта пролетает
+  return (window.levnReveal ? window.levnReveal() : Promise.resolve()).then(() => {
+    document.body.classList.remove('is-loading');
+    lenis.start();
+    playIntro();
   });
 }
 
 function playIntro() {
-  gsap.from('.hero__word > span', { yPercent: 110, duration: 1.4, ease: 'expo.out', stagger: 0.07 });
+  // сначала «edit.» (справа — там черта проходит раньше), потом «/evn»
+  gsap.from('.hero__word > span', { yPercent: 110, duration: 1.3, ease: 'expo.out', delay: 0.15, stagger: { each: 0.22, from: 'end' } });
   gsap.from('.hero__bottom > *, .nav > *', { opacity: 0, y: 16, duration: 1, delay: 0.2, stagger: 0.05, ease: 'expo.out' });
   gsap.to(intro, { v: 1, duration: 2.4, ease: 'expo.out' });
 }
