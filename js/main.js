@@ -51,11 +51,12 @@ const MODEL_SIZE = 3.6; // размер модели по самой длинн�
 // На них: без 3D, без плавного скролла Lenis (родной скролл iOS/Android плавнее и не лагает в Telegram).
 const NO_3D = document.documentElement.classList.contains('no-3d');
 
-// Оформление (<html data-look>): «Чёрный шёлк» — noir (по умолчанию) или «Шторм» — storm; см. LOOKS в bg.js
-const LOOK_ID = document.documentElement.dataset.look === 'storm' ? 'storm' : 'noir';
+// Оформление (<html data-look>): «Чёрный шёлк» — noir, «Шторм» — storm, «Монохром» — mono (?look=mono); см. LOOKS в bg.js
+const LOOK_ID = ['storm', 'mono'].includes(document.documentElement.dataset.look) ? document.documentElement.dataset.look : 'noir';
 const LOOK = NO_3D ? null : { id: LOOK_ID, ...{
   noir: { mode: 'SILK', dark: true, accent: '#e3120b' },
   storm: { mode: 'FOG', dark: true, accent: '#c6ff1a' },
+  mono: { mode: 'FOG', dark: true, accent: '#ffffff', mono: true },
 }[LOOK_ID] };
 const BASE_DARK = !!(LOOK && LOOK.dark);
 let bg = null;
@@ -106,6 +107,32 @@ $$('a[href^="#"]').forEach((a) => {
 });
 
 /* =========================================================
+   Качество под слабые компьютеры: если кадр стабильно дольше ~22 мс (меньше 45 к/с),
+   ступенчато снижаем чёткость 3D и фона и частоту перерисовки экрана камеры.
+   Обратно не повышаем — чтобы картинка не «дышала» туда-сюда.
+   ========================================================= */
+const QUALITY = [
+  { pr: Math.min(devicePixelRatio, 1.5), bg: 1,   screenFps: 30 },
+  { pr: 1,                               bg: 0.75, screenFps: 20 },
+  { pr: 0.75,                            bg: 0.6,  screenFps: 12 },
+];
+let qLevel = 0, qSum = 0, qFrames = 0, qSince = performance.now();
+function watchQuality(dtMs) {
+  if (qLevel >= QUALITY.length - 1 || document.hidden || dtMs > 250) return; // скачки после смены вкладки не считаем
+  if (performance.now() - qSince < 3000) return;                            // первые секунды — загрузка и интро
+  qSum += dtMs; qFrames++;
+  if (qSum < 2000) return;
+  if (qSum / qFrames > 22) {
+    qLevel++;
+    const q = QUALITY[qLevel];
+    if (renderer) { renderer.setPixelRatio(q.pr); renderer.setSize(innerWidth, innerHeight, false); }
+    if (bg && bg.setScale) bg.setScale(q.bg);
+    qSince = performance.now();
+  }
+  qSum = 0; qFrames = 0;
+}
+
+/* =========================================================
    Сцена
    ========================================================= */
 const canvas = $('#gl');
@@ -115,7 +142,7 @@ if (NO_3D) {
   canvas.remove();
 } else try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(QUALITY[0].pr);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.0;
 } catch (err) {
@@ -235,7 +262,10 @@ function buildScreen(wrap, obj) {
    Раскладка пунктов (MENU_TOP / MENU_ROW) общая для отрисовки и для кликов. */
 const MENU_TOP = 110;
 const MENU_ROW = 60;
-const VHS_GREEN = '#86ff6e';
+const SCREEN_PAL = LOOK_ID === 'mono'
+  ? { ink: '#eeeeea', glow: 'rgba(255,255,255,.7)', bg0: '#1c1c1c', bg1: '#030303', on: '#0b0b0b', band: 'rgba(255,255,255,.05)', n1: '235,235,230', n2: '220,220,215' }
+  : { ink: '#86ff6e', glow: 'rgba(134,255,110,.8)', bg0: '#0a2210', bg1: '#010502', on: '#04140a', band: 'rgba(134,255,110,.05)', n1: '190,255,180', n2: '170,255,160' };
+const VHS_GREEN = SCREEN_PAL.ink;
 const vhsFont = (size, weight = 500) => `${weight} ${size}px "IBM Plex Mono", ui-monospace, monospace`;
 
 function drawScreen(time = 0) {
@@ -244,14 +274,14 @@ function drawScreen(time = 0) {
 
   // фон с виньеткой
   const bg = ctx.createRadialGradient(W / 2, H / 2, H * 0.1, W / 2, H / 2, W * 0.62);
-  bg.addColorStop(0, '#0a2210');
-  bg.addColorStop(1, '#010502');
+  bg.addColorStop(0, SCREEN_PAL.bg0);
+  bg.addColorStop(1, SCREEN_PAL.bg1);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, W, H);
 
   ctx.save();
   ctx.textBaseline = 'middle';
-  ctx.shadowColor = 'rgba(134,255,110,.8)';
+  ctx.shadowColor = SCREEN_PAL.glow;
   ctx.shadowBlur = 10;
   ctx.fillStyle = VHS_GREEN;
   ctx.strokeStyle = VHS_GREEN;
@@ -278,7 +308,7 @@ function drawScreen(time = 0) {
       ctx.fillRect(68, y + 5, tw + 28, MENU_ROW - 10);
       ctx.save();
       ctx.shadowBlur = 0;
-      ctx.fillStyle = '#04140a';
+      ctx.fillStyle = SCREEN_PAL.on;
       ctx.fillText(label, 82, y + MENU_ROW / 2 + 1);
       ctx.restore();
     } else {
@@ -303,15 +333,15 @@ function drawScreen(time = 0) {
   }
   // полоса трекинга, бегущая вниз
   const band = ((time * 70) % (H + 120)) - 60;
-  ctx.fillStyle = 'rgba(134,255,110,.05)';
+  ctx.fillStyle = SCREEN_PAL.band;
   ctx.fillRect(0, band, W, 34);
   for (let k = 0; k < 40; k++) {
-    ctx.fillStyle = `rgba(190,255,180,${Math.random() * 0.18})`;
+    ctx.fillStyle = `rgba(${SCREEN_PAL.n1},${Math.random() * 0.18})`;
     ctx.fillRect(Math.random() * W, band + Math.random() * 34, 8 + Math.random() * 40, 1);
   }
   // шум
   for (let k = 0; k < 420; k++) {
-    ctx.fillStyle = `rgba(170,255,160,${Math.random() * 0.09})`;
+    ctx.fillStyle = `rgba(${SCREEN_PAL.n2},${Math.random() * 0.09})`;
     ctx.fillRect(Math.random() * W, Math.random() * H, 2, 1);
   }
   // сканлайны
@@ -339,7 +369,7 @@ function updateScreen(dt, time) {
     return mid >= top && mid < top + el.offsetHeight;
   });
   // экран живой (шум, трекинг) — перерисовываем ~30 раз в секунду, пока он включён
-  if (screenUI.on > 0.01 && time - screenLastDraw > 1 / 30) {
+  if (screenUI.on > 0.01 && time - screenLastDraw > 1 / QUALITY[qLevel].screenFps) {
     drawScreen(time);
     screenLastDraw = time;
   }
@@ -455,6 +485,7 @@ function springStep(s, targetVal, dt, k = 55, d = 7) {
 
 function renderFrame(time, dtMs) {
   if (!renderer) return;
+  watchQuality(dtMs);
   const dt = Math.min(dtMs / 1000, 0.1);
   const t = sampleAt(scrollY);
   const k = firstFrame ? 1 : 1 - Math.exp(-dt * 4.5);
@@ -511,7 +542,6 @@ function renderFrame(time, dtMs) {
   renderer.render(scene, view);
 
   if (bg) {
-    pulse += ((pulseOn ? 1 : 0) - pulse) * (1 - Math.exp(-dt * 5));
     bg.update({
       time, dt,
       scroll: scrollY / innerHeight,
@@ -521,7 +551,7 @@ function renderFrame(time, dtMs) {
       calm: smooth(THREE.MathUtils.clamp((scrollY / innerHeight - 0.35) / 0.6, 0, 1)),
       mouse: { x: mouse.sx, y: mouse.sy },
       focus: { x: rig.position.x / halfW, y: rig.position.y / halfH },
-      lights: [],
+      lights: LOOK.mono ? glowLights() : [],
     });
   }
 }
@@ -540,12 +570,6 @@ function glowLights() {
   }
   return out;
 }
-// вспышка акцента на фоне при наведении на работу
-let pulse = 0, pulseOn = false;
-$$('.works__list a').forEach((a) => {
-  a.addEventListener('mouseenter', () => (pulseOn = true));
-  a.addEventListener('mouseleave', () => (pulseOn = false));
-});
 
 /* =========================================================
    Прогресс скролла, шапка
@@ -602,42 +626,13 @@ function setupScrollAnimations() {
         scrollTrigger: { trigger: '.reel__frame', start: 'top 92%', end: 'top 35%', scrub: true } });
   }
 
-  [['.works__list li', '.works__list'], ['.about__facts > div', '.about__facts']].forEach(([items, trigger]) => {
+  [['.cards--wide > li', '.cards--wide'], ['.cards--tall > li', '.cards--tall'], ['.about__facts > div', '.about__facts']].forEach(([items, trigger]) => {
     gsap.from(items, { y: 36, opacity: 0, stagger: 0.07, duration: 1, ease: 'expo.out', scrollTrigger: { trigger, start: 'top 82%' } });
   });
 
   gsap.from('.contact__mail, .contact__links li', {
     y: 30, opacity: 0, stagger: 0.06, duration: 1, ease: 'expo.out',
     scrollTrigger: { trigger: '.contact__mail', start: 'top 90%' },
-  });
-}
-
-/* =========================================================
-   Превью работ за курсором (только если указан data-video)
-   ========================================================= */
-function setupPreview() {
-  if (!finePointer) return;
-  const box = $('.preview');
-  const video = $('video', box);
-  const pos = { x: 0, y: 0, tx: 0, ty: 0 };
-  addEventListener('pointermove', (e) => { pos.tx = e.clientX; pos.ty = e.clientY; });
-  gsap.ticker.add(() => {
-    pos.x += (pos.tx - pos.x) * 0.14;
-    pos.y += (pos.ty - pos.y) * 0.14;
-    box.style.translate = `${pos.x + 28}px ${pos.y - box.offsetHeight / 2}px`;
-  });
-
-  $$('.works__list a').forEach((a) => {
-    a.addEventListener('mouseenter', () => {
-      const src = a.dataset.video;
-      if (!src) return;
-      box.classList.toggle('is-v', a.hasAttribute('data-vertical'));
-      if (video.getAttribute('src') !== src) video.src = src;
-      video.play().catch(() => {});
-      box.classList.add('is-on');
-    });
-    a.addEventListener('mouseleave', () => { box.classList.remove('is-on'); video.pause(); });
-    if (a.getAttribute('href') === '#') a.addEventListener('click', (e) => e.preventDefault());
   });
 }
 
@@ -714,7 +709,6 @@ addEventListener('resize', () => {
 ScrollTrigger.addEventListener('refresh', computeLayout);
 
 setupScrollAnimations();
-setupPreview();
 setupReel();
 
 // шторка держится, пока грузятся шрифты и модель (модель ждём не дольше 10 секунд)

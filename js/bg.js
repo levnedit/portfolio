@@ -11,6 +11,7 @@
 export const LOOKS = {
   noir:  { mode: 'SILK', dark: true, accent: '#e3120b' },
   storm: { mode: 'FOG',  dark: true, accent: '#c6ff1a' },
+  mono:  { mode: 'FOG',  dark: true, accent: '#ffffff', mono: true },
 };
 export function currentLook() {
   const id = document.documentElement.dataset.look;
@@ -136,8 +137,13 @@ void main() {
     float g = exp(-dot(d, d) * 1.1);
     col = mix(col, uAccent, uLightA[i] * g * (0.085 + 0.015 * sin(uTime * 1.3 + float(i) * 1.7)));
   }
-  // плёночное зерно
+  // плёночное зерно (в «Монохроме» — заметнее, это его фактура)
+#if defined(MONO)
+  col = vec3(dot(col, vec3(0.299, 0.587, 0.114)));
+  col += (hash(gl_FragCoord.xy + fract(uTime * 7.0) * 100.0) - 0.5) * 0.075;
+#else
   col += (hash(gl_FragCoord.xy + fract(uTime * 7.0) * 100.0) - 0.5) * 0.035;
+#endif
   gl_FragColor = vec4(col, 1.0);
 }
 `;
@@ -160,7 +166,7 @@ export function createBackground(look) {
   try {
     prog = gl.createProgram();
     gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT));
-    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, `#define ${look.mode}\n${FRAG}`));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, `#define ${look.mode}\n${look.mono ? '#define MONO\n' : ''}${FRAG}`));
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
   } catch (err) {
@@ -185,7 +191,8 @@ export function createBackground(look) {
   document.body.prepend(canvas);
 
   // фон мягкий — рендерим в пониженном разрешении (слабая видеокарта), браузер растягивает
-  const SCALE = look.mode === 'FOG' ? 0.4 : 0.5;
+  const BASE = look.mode === 'FOG' ? 0.4 : 0.5;
+  let SCALE = BASE;
   function resize() {
     canvas.width = Math.max(2, Math.round(innerWidth * SCALE));
     canvas.height = Math.max(2, Math.round(innerHeight * SCALE));
@@ -199,6 +206,8 @@ export function createBackground(look) {
   const lightV = new Float32Array(20), lightA = new Float32Array(5);
   return {
     canvas,
+    // слабый компьютер: main.js понижает разрешение фона (f — доля от обычного)
+    setScale(f) { SCALE = BASE * f; resize(); },
     // s: { time, dt, scroll (экраны), vel (-1..1), dark (0..1), pulse, calm, mouse {x,y}, focus {x,y} в NDC }
     update(s) {
       if (document.hidden) return;

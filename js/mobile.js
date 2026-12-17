@@ -37,7 +37,7 @@
   }
 
   // появление блоков — один раз, CSS-переходом (opacity/transform на видеокарте)
-  var targets = $$('.title, .contact__title, .reel__frame, .about__text, .about__facts > div, .works__list li, .services__list li, .contact__mail, .contact__links li');
+  var targets = $$('.title, .contact__title, .reel__frame, .about__text, .about__facts > div, .cards > li, .services__list li, .contact__mail, .contact__links li');
   targets.forEach(function (el) { el.classList.add('m-reveal'); });
   var revealer = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
@@ -49,7 +49,7 @@
   targets.forEach(function (el) { revealer.observe(el); });
 
   // заглушки ссылок работ не прыгают наверх
-  $$('.works__list a[href="#"], .contact__links a[href="#"]').forEach(function (a) {
+  $$('.contact__links a[href="#"]').forEach(function (a) {
     a.addEventListener('click', function (e) { e.preventDefault(); });
   });
 
