@@ -72,6 +72,8 @@ html.no-3d[data-look] body::after {
 html.no-3d[data-look] body::before { background: center / cover no-repeat; }
 html.no-3d[data-look="noir"] body::before { background-image: url(../img/bg-noir.jpg); }
 html.no-3d[data-look="storm"] body::before { background-image: url(../img/bg-storm.jpg); }
+/* лёгкая версия на компьютере: тот же фон, отрендеренный заранее в 1920×1080 (картинка для телефона растягивалась в пиксели) */
+html.lite[data-look="storm"] body::before { background-image: url(../img/bg-storm-wide.jpg); }
 html.no-3d[data-look] body::after { background: #000; opacity: 0; transition: opacity .8s ease; }
 html.no-3d[data-look] body.is-scrolled::after { opacity: .2; }
 
@@ -283,6 +285,7 @@ main > section { position: relative; padding-left: var(--pad); padding-right: va
   position: absolute; left: 12px; bottom: 12px; z-index: 1;
   width: 40px; height: 40px; border-radius: 50%;
   background: rgba(236, 235, 230, .92);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, .35); /* видна и на светлых кадрах */
   transition: background-color .16s var(--ease), opacity .3s var(--ease);
 }
 .card__play::after {
@@ -339,11 +342,10 @@ main > section { position: relative; padding-left: var(--pad); padding-right: va
   border-top: 1px solid var(--line);
 }
 .services__list li {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: baseline;
+  display: grid; grid-template-columns: 1fr; gap: 32px; align-items: baseline;
   padding: 32px 0; border-bottom: 1px solid var(--line);
 }
 .services__list b { font-weight: 600; font-size: clamp(22px, 2.2vw, 34px); letter-spacing: -.02em; }
-.services__list p { font-size: 16px; color: var(--dim); }
 html:not(.no-3d) .services__list { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; }
 .no-3d .svc3d { display: none; }
 
@@ -405,9 +407,14 @@ html:not(.no-3d) .services__list { position: absolute !important; width: 1px; he
 /* лёгкая мобильная версия (js/mobile.js): без JS-анимаций, родной скролл */
 html.no-3d { scroll-behavior: smooth; }
 /* «липкие» разделы: после прокрутки страница мягко докатывается до начала ближайшего раздела
-   (proximity — только если он рядом; длинный блок работ листается свободно). На компьютере то же делает main.js */
-html.no-3d { scroll-snap-type: y proximity; }
-html.no-3d main > section { scroll-snap-align: start; }
+   (proximity — только если он рядом; длинный блок работ листается свободно). Только на телефонах:
+   в лёгкой версии на компьютере колесо мыши «застревало» на разделах. В полной версии докатывает main.js */
+html.no-3d:not(.lite) { scroll-snap-type: y proximity; }
+html.no-3d:not(.lite) main > section { scroll-snap-align: start; }
+/* лёгкая версия на компьютере: сетка работ не на всю ширину экрана */
+html.lite .works__group { max-width: 1040px; }
+/* без 3D нет и модели камеры — ссылка на её автора не нужна */
+.no-3d .footer__credit { display: none; }
 .no-3d .loader, .no-3d .progress { display: none; }
 .no-3d .about__text .w { opacity: 1; }
 /* интро первого экрана — чистый CSS (не зависит от загрузки скрипта) */
