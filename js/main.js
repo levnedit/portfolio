@@ -586,6 +586,36 @@ lenis.on('scroll', ({ scroll }) => {
 // полоска прогресса — только при прокрутке, а не каждый кадр
 const updateProgress = () => { progress.style.transform = `scaleX(${THREE.MathUtils.clamp(scrollY / maxScroll, 0, 1)})`; };
 lenis.on('scroll', updateProgress);
+
+/* «Липкие» разделы (компьютер): когда прокрутка остановилась, и начало (или для длинного раздела — конец)
+   ближайшего раздела оказалось недалеко — меньше 40% экрана, страница мягко докатывается до него,
+   чтобы раздел не висел прокрученным наполовину. Внутри длинного блока работ листать можно свободно. */
+if (!NO_3D) {
+  let snapTimer = null, snapping = false;
+  const snapToSection = () => {
+    if (lenis.isScrolling || lenis.isStopped || snapping || $('.player.is-open')) return;
+    const y = scrollY, vh = innerHeight, max = document.documentElement.scrollHeight - vh;
+    let best = null, bestD = Infinity;
+    $$('main > section').forEach((sec) => {
+      const top = sec.getBoundingClientRect().top + y;
+      const spots = [top];
+      if (sec.offsetHeight > vh + 4) spots.push(top + sec.offsetHeight - vh);
+      spots.forEach((t) => {
+        t = Math.max(0, Math.min(max, Math.round(t)));
+        const d = Math.abs(t - y);
+        if (d < bestD) { bestD = d; best = t; }
+      });
+    });
+    if (best === null || bestD < 3 || bestD > vh * 0.4) return;
+    snapping = true;
+    lenis.scrollTo(best, { duration: 0.7, onComplete: () => { snapping = false; } });
+  };
+  lenis.on('scroll', () => {
+    clearTimeout(snapTimer);
+    if (lenis.isScrolling || snapping) return;
+    snapTimer = setTimeout(snapToSection, 140);
+  });
+}
 // 3D рендерится каждый кадр только там, где он есть
 if (!NO_3D) gsap.ticker.add((time, dt) => renderFrame(time, dt));
 
