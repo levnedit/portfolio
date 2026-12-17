@@ -655,15 +655,6 @@ function setupScrollAnimations() {
   });
 }
 
-// черта логотипа в жидком металле над камерой (js/liquid.js) — только там, где есть 3D
-if (renderer) {
-  const host = $('.liquid-slash');
-  const shape = $('#lg-slash');
-  if (host && shape) import(`./liquid.js${new URL(import.meta.url).search}`)
-    .then((m) => m.createLiquidSlash(host, shape.getAttribute('d'), [156, 81, 82, 122]))
-    .catch((err) => console.warn('Жидкий металл отключён:', err));
-}
-
 // услуги: объёмные 3D-плитки (js/tiles.js) — грузим с той же меткой версии, что и main.js
 if (renderer) {
   const host = $('.svc3d');
@@ -673,31 +664,13 @@ if (renderer) {
 }
 
 /* =========================================================
-   Лоадер (тёмная шторка) и интро
+   Интро: заголовок поднимается, как только готовы шрифты; камера опускается, когда загрузилась модель
    ========================================================= */
-function runLoader() {
-  const loader = $('.loader');
-  document.body.classList.add('is-loading');
-  lenis.stop();
-  return new Promise((resolve) => {
-    resolve(); // сама шторка и черта — в index.html (window.levnReveal)
-  });
-}
-
-function hideLoader() {
-  // черта улетает влево, страница открывается за ней; заголовок поднимается, пока черта пролетает
-  return (window.levnReveal ? window.levnReveal() : Promise.resolve()).then(() => {
-    document.body.classList.remove('is-loading');
-    lenis.start();
-    playIntro();
-  });
-}
-
 function playIntro() {
-  // сначала «edit.» (справа — там черта проходит раньше), потом «/evn»
-  gsap.from('.hero__word > span', { yPercent: 110, duration: 1.3, ease: 'expo.out', delay: 0.15, stagger: { each: 0.22, from: 'end' } });
+  // маску снимаем до создания анимации, иначе GSAP запомнит её сдвиг как постоянный (y), и буквы так и останутся внизу
+  document.documentElement.classList.remove('intro-wait');
+  gsap.fromTo('.hero__word > span', { yPercent: 110, y: 0 }, { yPercent: 0, y: 0, duration: 1.3, ease: 'expo.out', stagger: 0.07 });
   gsap.from('.hero__bottom > *, .nav > *', { opacity: 0, y: 16, duration: 1, delay: 0.2, stagger: 0.05, ease: 'expo.out' });
-  gsap.to(intro, { v: 1, duration: 2.4, ease: 'expo.out' });
 }
 
 /* =========================================================
@@ -716,9 +689,9 @@ ScrollTrigger.addEventListener('refresh', computeLayout);
 
 setupScrollAnimations();
 
-// шторка держится, пока грузятся шрифты и модель (модель ждём не дольше 10 секунд)
-const modelReady = Promise.race([loadModel(), new Promise((r) => setTimeout(r, 10000))]);
-Promise.all([runLoader(), document.fonts ? document.fonts.ready : Promise.resolve(), modelReady]).then(() => {
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(playIntro);
+// камера: опускается на место, как только модель загрузилась (ждём не дольше 10 секунд)
+Promise.race([loadModel(), new Promise((r) => setTimeout(r, 10000))]).then(() => {
   ScrollTrigger.refresh();
-  hideLoader();
+  gsap.to(intro, { v: 1, duration: 2.4, ease: 'expo.out' });
 });

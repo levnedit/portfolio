@@ -8,11 +8,7 @@
   var $ = function (s, el) { return (el || document).querySelector(s); };
   var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
 
-  // загрузка: черта мигает, пока страница и шрифты грузятся (но не дольше 3 секунд), потом улетает
-  new Promise(function (resolve) {
-    if (document.readyState === 'complete') resolve(); else addEventListener('load', resolve);
-    setTimeout(resolve, 3000);
-  }).then(function () { if (window.levnReveal) window.levnReveal(); });
+  // заставки загрузки нет — интро первого экрана чистым CSS
 
   if (!('IntersectionObserver' in window)) {
     $$('.m-reveal').forEach(function (el) { el.classList.add('is-in'); });
